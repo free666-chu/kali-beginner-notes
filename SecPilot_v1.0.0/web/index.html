@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="secpilot-token" content="__SECPILOT_TOKEN__">
+<meta name="secpilot-version" content="__SECPILOT_VERSION__">
+<title>SecPilot 安测台 · 把专业渗透工具变成一步步的安全体检</title>
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<div id="boot" class="boot">
+  <div class="boot-mark"><span></span><span></span><span></span></div>
+  <div class="boot-text">SecPilot 正在加载本地工作台…</div>
+</div>
+
+<div id="onboarding" class="onboarding hidden">
+  <div class="onboard-top">
+    <div class="brand big">
+      <div class="brand-mark">SP</div>
+      <div><b>SecPilot</b><span>安测台 · Security Assessment Console</span></div>
+    </div>
+    <div class="onboard-version">v__SECPILOT_VERSION__ · 本地运行</div>
+  </div>
+
+  <div class="onboard-grid">
+    <section class="hero">
+      <div class="eyebrow"><span class="pulse-dot"></span> 26 个专业工具 · 一条清晰的路径</div>
+      <h1>把专业渗透工具，<br><em>变成一步步的安全体检。</em></h1>
+      <p class="hero-lead">不用记命令、不用来回切换终端。选好目标，跟着 7 个步骤走，每一步都有可视化过程、精炼结果和白话解释。</p>
+      <div class="hero-points">
+        <div><b>01</b><span>内置体检开箱即用<br><small>没有安装任何工具，也能先查出最明显的问题</small></span></div>
+        <div><b>02</b><span>过程与结果分开看<br><small>实时终端给工程师，结论卡片给决策者</small></span></div>
+        <div><b>03</b><span>每一步都讲人话<br><small>这意味着什么、影响多大、怎么修、怎么复测</small></span></div>
+      </div>
+      <div class="hero-tools" id="hero-tools"></div>
+      <div class="legal-strip">仅限授权测试 · 所有请求都经过范围校验 · 数据只保存在本机</div>
+    </section>
+
+    <section class="start-card">
+      <div class="start-head">
+        <div>
+          <div class="eyebrow muted">开始之前</div>
+          <h2>新建授权项目</h2>
+        </div>
+        <div class="secure-badge">LOCAL</div>
+      </div>
+      <form id="new-project" autocomplete="off">
+        <div class="field-row">
+          <label class="field"><span>项目名称 <i>*</i></span>
+            <input name="name" placeholder="例如：官网安全体检 · 12 月" maxlength="80" required>
+          </label>
+          <label class="field"><span>客户 / 团队</span>
+            <input name="client" placeholder="选填" maxlength="80">
+          </label>
+        </div>
+        <label class="field"><span>授权目标 <i>*</i></span>
+          <textarea name="targets" rows="4" placeholder="每行一个，例如：&#10;https://www.example.com&#10;example.com&#10;203.0.113.10"></textarea>
+          <small>支持域名、IP、CIDR、完整 URL；最多 100 个。范围外目标会被强制拒绝。</small>
+        </label>
+        <div class="field-row">
+          <label class="field"><span>执行人</span>
+            <input name="operator" placeholder="你的名字" maxlength="40">
+          </label>
+          <label class="field"><span>是否包含子域名</span>
+            <select name="include_subdomains">
+              <option value="1" selected>包含（推荐，授权允许时）</option>
+              <option value="0">不包含，仅限列出的主机</option>
+            </select>
+          </label>
+        </div>
+        <div class="field"><span>测试模式</span>
+          <div class="mode-grid" id="mode-grid">
+            <label class="mode-option active"><input type="radio" name="mode" value="quick" checked><b>快速体检</b><small>公开信息 + 低影响检查</small></label>
+            <label class="mode-option"><input type="radio" name="mode" value="standard"><b>标准评估</b><small>端口、目录、Web 漏洞</small></label>
+            <label class="mode-option"><input type="radio" name="mode" value="deep"><b>深度验证</b><small>口令与域内验证，逐项确认</small></label>
+          </div>
+        </div>
+        <label class="check-line">
+          <input type="checkbox" name="authorized" required>
+          <span>我确认已获得目标所有者的<strong>书面授权</strong>，并理解未授权测试可能违法。测试范围、时间窗和禁止动作以授权书为准。</span>
+        </label>
+        <div class="start-actions">
+          <button class="btn primary lg" type="submit" id="start-btn">开始安全体检 <span class="arrow">→</span></button>
+          <button class="btn ghost" type="button" id="demo-btn">先看演示项目</button>
+        </div>
+        <p class="fineprint">演示项目使用内置样例数据（demo-shop.example.com），不会向真实目标发包。你可以随时新建正式项目。</p>
+      </form>
+    </section>
+  </div>
+
+  <section class="onboard-tools">
+    <div class="section-head">
+      <div><div class="eyebrow muted">能力清单</div><h3>你不需要记住这些工具，只需要知道每一步在做什么</h3></div>
+      <div class="tool-count" id="tool-count">正在检测本机环境…</div>
+    </div>
+    <div id="tool-groups" class="tool-groups"></div>
+  </section>
+  <footer class="onboard-footer">SecPilot 是本地编排台：不收集数据、不上传结果。请只在明确授权的资产上使用。</footer>
+</div>
+
+<div id="shell" class="shell hidden">
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="brand-mark">SP</div>
+      <div><b>SecPilot</b><span>安测台</span></div>
+      <button class="icon-btn side-collapse" data-action="toggle-sidebar" title="收起/展开">☰</button>
+    </div>
+    <div class="project-card" id="project-card"></div>
+    <nav class="steps" id="steps"></nav>
+    <div class="side-links" id="side-links"></div>
+    <div class="side-foot">
+      <div class="local-state"><span class="dot"></span> 本地运行 · 数据不出机</div>
+      <div class="ver">v__SECPILOT_VERSION__</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb" id="crumb"></div>
+      <div class="top-actions" id="top-actions"></div>
+    </header>
+    <div class="demo-banner hidden" id="demo-banner">
+      <div><b>演示模式</b> · 当前项目的数据全部是内置样例，不会向真实目标发包，也不会计入正式报告。</div>
+      <button class="btn tiny ghost" data-action="new-project">退出演示，新建正式项目</button>
+    </div>
+    <main id="view" class="view"></main>
+  </div>
+
+  <aside class="rail" id="rail"></aside>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root" class="toast-root"></div>
+<script src="/assets/app.js"></script>
+</body>
+</html>

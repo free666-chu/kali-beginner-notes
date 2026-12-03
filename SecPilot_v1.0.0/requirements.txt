@@ -1,0 +1,17 @@
+# SecPilot 运行依赖
+
+核心不需要第三方库，Python 3.8+ 标准库即可运行。
+
+可选：
+
+```text
+python-docx>=0.8.11    # 导出 Word 报告；不安装时可导出 HTML/Markdown
+```
+
+安装：
+
+```bash
+pip install -r requirements.txt
+```
+
+说明：`requirements.txt` 中只列出可选依赖；SecPilot 不会自动安装外部安全工具。
